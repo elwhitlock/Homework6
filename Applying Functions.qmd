@@ -1,0 +1,226 @@
+---
+title: "Applying Functions"
+format: html
+editor: visual
+---
+
+Set up libraries.
+
+```{r}
+library(tidyverse)
+```
+
+# Task 1
+
+1.  The lapply() function applys a function to a list. The equivalent purrr function is map().
+
+2.  `lapply(X = my_list, FUN = cor, method = "kendall")`
+
+3.  One advantage of purrr is increased consistency another is the use of helper functions.
+
+4.  A side-effect function is one that outputs information such as print(). Side effects do not naturally return the modified argument.
+
+5.  Function environments are temporary and when referring to sd it will be first check for in the function environment not the global or base environment where sd may already exist.
+
+# Task 2
+
+## Q1 
+
+Defining **Root Mean Square Error** Function. Modify it to remove NA values via ellipses argument.
+
+```{r}
+getRMSE <- function(resp_vec,pred_vec, ...){
+  sqrt(mean((resp_vec-pred_vec)^2,...))
+}
+```
+
+## Q2 
+
+Run provided code to get response and predictor vectors.
+
+```{r}
+set.seed(10)
+n <- 100
+x <- runif(n)
+resp <- 3 + 10 * x + rnorm(n)
+pred <- predict(lm(resp ~ x), data.frame(x))
+```
+
+Test function with data.
+
+```{r}
+getRMSE(resp,pred)
+```
+
+Assign values NA.
+
+```{r}
+resp[55] <- NA_real_
+resp[78] <- NA_real_
+```
+
+Rerun function.
+
+```{r}
+getRMSE(resp,pred,na.rm = TRUE)
+```
+
+## Q3
+
+Define function for **Mean Absolute Deviation**. Modify to handle NA values.
+
+```{r}
+getMAE <- function(resp_vec,pred_vec, ...){
+  mean(abs(resp_vec-pred_vec),...)
+}
+```
+
+## Q4
+
+Define response and predictor.
+
+```{r}
+set.seed(10)
+n <- 100
+x <- runif(n)
+resp <- 3 + 10 * x + rnorm(n)
+pred <- predict(lm(resp ~ x), data.frame(x))
+```
+
+Test function.
+
+```{r}
+getMAE(resp,pred)
+```
+
+Repeat for NA values.
+
+```{r}
+resp[55] <- NA_real_
+resp[78] <- NA_real_
+getMAE(resp,pred,na.rm=TRUE)
+```
+
+## Q5
+
+Create wrapper function to get **both**.
+
+```{r}
+getboth <- function(resp_vec,pred_vec,metric=c("RMSE","MAE"),...){
+  
+  if (!is.atomic(resp_vec) || !is.numeric(resp_vec))
+    stop("response vector must be a numeric vector.")
+  if (!is.atomic(pred_vec)|| !is.numeric(pred_vec))
+    stop("predictor vector must be a numeric vector.")
+  
+  metric <- toupper(metric)
+  
+  results <- c()
+  if ("RMSE" %in% metric) 
+    results["RMSE"] <- getRMSE(resp_vec, pred_vec, ...)
+  if ("MAE" %in% metric) 
+    results["MAE"] <- getMAE(resp_vec, pred_vec, ...)
+  
+  return(results)
+  
+}
+```
+
+## Q6
+
+Define response and predictor.
+
+```{r}
+set.seed(10)
+n <- 100
+x <- runif(n)
+resp <- 3 + 10 * x + rnorm(n)
+pred <- predict(lm(resp ~ x), data.frame(x))
+```
+
+Test with each metric MSE then MAE then both.
+
+```{r}
+getboth(resp,pred,metric="RMSE")
+getboth(resp,pred,metric="MAE")
+getboth(resp,pred)
+```
+
+Assign values NA and rerun.
+
+```{r}
+resp[55] <- NA_real_
+resp[78] <- NA_real_
+getboth(resp,pred,metric="RMSE",na.rm=TRUE)
+getboth(resp,pred,metric="MAE",na.rm=TRUE)
+getboth(resp,pred,na.rm=TRUE)
+```
+
+Try and pass it incorrect data (**data frame**).
+
+```{r, eval=FALSE}
+test_df <- data.frame(a = 1:5, b = 6:10)
+getboth(test_df,pred)
+#note we get error I set eval=FALSE so page would render
+```
+
+# Task 3
+
+Provided code.
+
+```{r}
+lm_fit1 <- lm(Sepal.Length ~ Sepal.Width + Species, data = iris)
+```
+
+## Q1 
+
+Pull out **coefficients** via three methods.
+
+```{r}
+lm_fit1$coefficients
+coef(lm_fit1)
+pluck(lm_fit1,"coefficients")
+```
+
+## Q2
+
+Provided code.
+
+```{r}
+lm_fit2 <- lm(Sepal.Length ~ Sepal.Width, data = iris)
+lm_fit3 <- lm(Sepal.Length ~ Petal.Width + Sepal.Width + Species, data = iris)
+lm_fit4 <- lm(Sepal.Length ~ Petal.Width + Petal.Length + Sepal.Width + Species,
+data = iris)
+fits <- list(lm_fit1, lm_fit2, lm_fit3, lm_fit4)
+```
+
+Pull coefficients of each model using map and pluck.
+
+```{r}
+map(fits, ~pluck(.x,"coefficients"))
+```
+## Q3
+
+Use map to apply confint to each model in fits.
+
+```{r}
+map(fits, ~confint(.x))
+```
+## Q4 and Q5
+
+Given code.
+
+```{r}
+par(mfrow = c(2, 2))
+```
+
+Pull residual vector via map then use walk to create plots. Update to include names on the plots.
+
+```{r}
+fits |>
+  map(resid) |>
+  set_names(c("fit1", "fit2", "fit3", "fit4")) |>
+  iwalk(~hist(.x,main=.y))
+
+```
+
