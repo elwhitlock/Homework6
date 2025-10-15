@@ -1,0 +1,79 @@
+[
+  {
+    "objectID": "Applying Functions.html",
+    "href": "Applying Functions.html",
+    "title": "Applying Functions",
+    "section": "",
+    "text": "Set up libraries.\nlibrary(tidyverse)\n\nWarning: package 'tidyverse' was built under R version 4.4.3\n\n\nWarning: package 'ggplot2' was built under R version 4.4.3\n\n\nWarning: package 'tibble' was built under R version 4.4.2\n\n\nWarning: package 'tidyr' was built under R version 4.4.3\n\n\nWarning: package 'readr' was built under R version 4.4.3\n\n\nWarning: package 'purrr' was built under R version 4.4.3\n\n\nWarning: package 'dplyr' was built under R version 4.4.2\n\n\nWarning: package 'stringr' was built under R version 4.4.2\n\n\nWarning: package 'forcats' was built under R version 4.4.3\n\n\nWarning: package 'lubridate' was built under R version 4.4.3\n\n\n── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──\n✔ dplyr     1.1.4     ✔ readr     2.1.5\n✔ forcats   1.0.0     ✔ stringr   1.5.1\n✔ ggplot2   3.5.1     ✔ tibble    3.2.1\n✔ lubridate 1.9.4     ✔ tidyr     1.3.1\n✔ purrr     1.0.4     \n── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──\n✖ dplyr::filter() masks stats::filter()\n✖ dplyr::lag()    masks stats::lag()\nℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors"
+  },
+  {
+    "objectID": "Applying Functions.html#q1",
+    "href": "Applying Functions.html#q1",
+    "title": "Applying Functions",
+    "section": "Q1",
+    "text": "Q1\nDefining Root Mean Square Error Function. Modify it to remove NA values via ellipses argument.\n\ngetRMSE &lt;- function(resp_vec,pred_vec, ...){\n  sqrt(mean((resp_vec-pred_vec)^2,...))\n}"
+  },
+  {
+    "objectID": "Applying Functions.html#q2",
+    "href": "Applying Functions.html#q2",
+    "title": "Applying Functions",
+    "section": "Q2",
+    "text": "Q2\nRun provided code to get response and predictor vectors.\n\nset.seed(10)\nn &lt;- 100\nx &lt;- runif(n)\nresp &lt;- 3 + 10 * x + rnorm(n)\npred &lt;- predict(lm(resp ~ x), data.frame(x))\n\nTest function with data.\n\ngetRMSE(resp,pred)\n\n[1] 0.9581677\n\n\nAssign values NA.\n\nresp[55] &lt;- NA_real_\nresp[78] &lt;- NA_real_\n\nRerun function.\n\ngetRMSE(resp,pred,na.rm = TRUE)\n\n[1] 0.9567404"
+  },
+  {
+    "objectID": "Applying Functions.html#q3",
+    "href": "Applying Functions.html#q3",
+    "title": "Applying Functions",
+    "section": "Q3",
+    "text": "Q3\nDefine function for Mean Absolute Deviation. Modify to handle NA values.\n\ngetMAE &lt;- function(resp_vec,pred_vec, ...){\n  mean(abs(resp_vec-pred_vec),...)\n}"
+  },
+  {
+    "objectID": "Applying Functions.html#q4",
+    "href": "Applying Functions.html#q4",
+    "title": "Applying Functions",
+    "section": "Q4",
+    "text": "Q4\nDefine response and predictor.\n\nset.seed(10)\nn &lt;- 100\nx &lt;- runif(n)\nresp &lt;- 3 + 10 * x + rnorm(n)\npred &lt;- predict(lm(resp ~ x), data.frame(x))\n\nTest function.\n\ngetMAE(resp,pred)\n\n[1] 0.8155776\n\n\nRepeat for NA values.\n\nresp[55] &lt;- NA_real_\nresp[78] &lt;- NA_real_\ngetMAE(resp,pred,na.rm=TRUE)\n\n[1] 0.8128053"
+  },
+  {
+    "objectID": "Applying Functions.html#q5",
+    "href": "Applying Functions.html#q5",
+    "title": "Applying Functions",
+    "section": "Q5",
+    "text": "Q5\nCreate wrapper function to get both.\n\ngetboth &lt;- function(resp_vec,pred_vec,metric=c(\"RMSE\",\"MAE\"),...){\n  \n  if (!is.atomic(resp_vec) || !is.numeric(resp_vec))\n    stop(\"response vector must be a numeric vector.\")\n  if (!is.atomic(pred_vec)|| !is.numeric(pred_vec))\n    stop(\"predictor vector must be a numeric vector.\")\n  \n  metric &lt;- toupper(metric)\n  \n  results &lt;- c()\n  if (\"RMSE\" %in% metric) \n    results[\"RMSE\"] &lt;- getRMSE(resp_vec, pred_vec, ...)\n  if (\"MAE\" %in% metric) \n    results[\"MAE\"] &lt;- getMAE(resp_vec, pred_vec, ...)\n  \n  return(results)\n  \n}"
+  },
+  {
+    "objectID": "Applying Functions.html#q6",
+    "href": "Applying Functions.html#q6",
+    "title": "Applying Functions",
+    "section": "Q6",
+    "text": "Q6\nDefine response and predictor.\n\nset.seed(10)\nn &lt;- 100\nx &lt;- runif(n)\nresp &lt;- 3 + 10 * x + rnorm(n)\npred &lt;- predict(lm(resp ~ x), data.frame(x))\n\nTest with each metric MSE then MAE then both.\n\ngetboth(resp,pred,metric=\"RMSE\")\n\n     RMSE \n0.9581677 \n\ngetboth(resp,pred,metric=\"MAE\")\n\n      MAE \n0.8155776 \n\ngetboth(resp,pred)\n\n     RMSE       MAE \n0.9581677 0.8155776 \n\n\nAssign values NA and rerun.\n\nresp[55] &lt;- NA_real_\nresp[78] &lt;- NA_real_\ngetboth(resp,pred,metric=\"RMSE\",na.rm=TRUE)\n\n     RMSE \n0.9567404 \n\ngetboth(resp,pred,metric=\"MAE\",na.rm=TRUE)\n\n      MAE \n0.8128053 \n\ngetboth(resp,pred,na.rm=TRUE)\n\n     RMSE       MAE \n0.9567404 0.8128053 \n\n\nTry and pass it incorrect data (data frame).\n\ntest_df &lt;- data.frame(a = 1:5, b = 6:10)\ngetboth(test_df,pred)\n#note we get error I set eval=FALSE so page would render"
+  },
+  {
+    "objectID": "Applying Functions.html#q1-1",
+    "href": "Applying Functions.html#q1-1",
+    "title": "Applying Functions",
+    "section": "Q1",
+    "text": "Q1\nPull out coefficients via three methods.\n\nlm_fit1$coefficients\n\n      (Intercept)       Sepal.Width Speciesversicolor  Speciesvirginica \n        2.2513932         0.8035609         1.4587431         1.9468166 \n\ncoef(lm_fit1)\n\n      (Intercept)       Sepal.Width Speciesversicolor  Speciesvirginica \n        2.2513932         0.8035609         1.4587431         1.9468166 \n\npluck(lm_fit1,\"coefficients\")\n\n      (Intercept)       Sepal.Width Speciesversicolor  Speciesvirginica \n        2.2513932         0.8035609         1.4587431         1.9468166"
+  },
+  {
+    "objectID": "Applying Functions.html#q2-1",
+    "href": "Applying Functions.html#q2-1",
+    "title": "Applying Functions",
+    "section": "Q2",
+    "text": "Q2\nProvided code.\n\nlm_fit2 &lt;- lm(Sepal.Length ~ Sepal.Width, data = iris)\nlm_fit3 &lt;- lm(Sepal.Length ~ Petal.Width + Sepal.Width + Species, data = iris)\nlm_fit4 &lt;- lm(Sepal.Length ~ Petal.Width + Petal.Length + Sepal.Width + Species,\ndata = iris)\nfits &lt;- list(lm_fit1, lm_fit2, lm_fit3, lm_fit4)\n\nPull coefficients of each model using map and pluck.\n\nmap(fits, ~pluck(.x,\"coefficients\"))\n\n[[1]]\n      (Intercept)       Sepal.Width Speciesversicolor  Speciesvirginica \n        2.2513932         0.8035609         1.4587431         1.9468166 \n\n[[2]]\n(Intercept) Sepal.Width \n  6.5262226  -0.2233611 \n\n[[3]]\n      (Intercept)       Petal.Width       Sepal.Width Speciesversicolor \n        2.5210733         0.3715768         0.6982260         0.9881297 \n Speciesvirginica \n        1.2375878 \n\n[[4]]\n      (Intercept)       Petal.Width      Petal.Length       Sepal.Width \n        2.1712663        -0.3151552         0.8292439         0.4958889 \nSpeciesversicolor  Speciesvirginica \n       -0.7235620        -1.0234978"
+  },
+  {
+    "objectID": "Applying Functions.html#q3-1",
+    "href": "Applying Functions.html#q3-1",
+    "title": "Applying Functions",
+    "section": "Q3",
+    "text": "Q3\nUse map to apply confint to each model in fits.\n\nmap(fits, ~confint(.x))\n\n[[1]]\n                      2.5 %   97.5 %\n(Intercept)       1.5206309 2.982156\nSepal.Width       0.5933983 1.013723\nSpeciesversicolor 1.2371791 1.680307\nSpeciesvirginica  1.7491525 2.144481\n\n[[2]]\n                2.5 %     97.5 %\n(Intercept)  5.579865 7.47258038\nSepal.Width -0.529820 0.08309785\n\n[[3]]\n                        2.5 %    97.5 %\n(Intercept)        1.74261803 3.2995285\nPetal.Width       -0.02042746 0.7635811\nSepal.Width        0.46205710 0.9343950\nSpeciesversicolor  0.44520784 1.5310516\nSpeciesvirginica   0.46412393 2.0110518\n\n[[4]]\n                       2.5 %      97.5 %\n(Intercept)        1.6182321  2.72430044\nPetal.Width       -0.6140049 -0.01630542\nPetal.Length       0.6937939  0.96469395\nSepal.Width        0.3257653  0.66601260\nSpeciesversicolor -1.1982739 -0.24885002\nSpeciesvirginica  -1.6831329 -0.36386273"
+  },
+  {
+    "objectID": "Applying Functions.html#q4-and-q5",
+    "href": "Applying Functions.html#q4-and-q5",
+    "title": "Applying Functions",
+    "section": "Q4 and Q5",
+    "text": "Q4 and Q5\nGiven code.\n\npar(mfrow = c(2, 2))\n\nPull residual vector via map then use walk to create plots. Update to include names on the plots.\n\nfits |&gt;\n  map(resid) |&gt;\n  set_names(c(\"fit1\", \"fit2\", \"fit3\", \"fit4\")) |&gt;\n  iwalk(~hist(.x,main=.y))"
+  }
+]
